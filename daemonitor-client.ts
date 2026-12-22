@@ -12,6 +12,7 @@ import {
   NO_ENDPOINT,
   saveConfig,
   saveCredentials,
+  saveForService,
 } from "./lib/config.js"
 import { claim } from "./lib/enroll.js"
 import { installService, offerServiceInstall } from "./lib/service.js"
@@ -106,6 +107,8 @@ async function main() {
   // Installing the unit is the whole job when asked for explicitly: systemd
   // starts its own copy, so running the monitor loop here too would double up.
   if (opts.installService) {
+    if (opts.key && !endpoint && !stored?.endpoint) throw new Error(NO_ENDPOINT)
+    for (const path of saveForService({ ...opts, endpoint }, config, stored)) console.log(`Saved ${path}`)
     const result = installService()
     console.log(result.message)
     process.exit(result.ok ? 0 : 1)

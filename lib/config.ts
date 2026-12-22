@@ -105,3 +105,24 @@ export function normalizeEndpoint(endpoint?: string): string | undefined {
 
 /** What to tell someone whose agent has no endpoint. */
 export const NO_ENDPOINT = "No endpoint. Pass --endpoint https://<your tenant>/api (the command from Add system includes it), or set DAEMONITOR_ENDPOINT."
+
+/**
+ * Write down what only came in on this command line, so a service started
+ * later finds it: a key given with --key (only enrollment used to save one, so
+ * `--key K --endpoint U --install-service` installed a unit that started with
+ * no credentials), and --plugins. Returns the paths written.
+ */
+export function saveForService(
+  opts: { key?: string; endpoint?: string; plugins?: string[]; dir?: string },
+  config: Record<string, any>,
+  stored: Credentials | null,
+): string[] {
+  const written: string[] = []
+  if (opts.key) {
+    // Keep what enrollment recorded about this identity, when it's the same key.
+    const same = stored?.systemKey === opts.key ? stored : null
+    written.push(saveCredentials({ ...same, systemKey: opts.key, endpoint: opts.endpoint || stored?.endpoint }, opts.dir))
+  }
+  if (opts.plugins?.length) written.push(saveConfig({ ...config, plugins: opts.plugins }, opts.dir))
+  return written
+}
